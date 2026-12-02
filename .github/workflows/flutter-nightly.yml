@@ -1,9 +1,7 @@
 name: Flutter Nightly Build
 
 on:
-  schedule:
-    # schedule build every night
-    - cron: "0 0 * * *"
+  # Yanconorte: manual only (no nightly schedule on the fork).
   workflow_dispatch:
 
 jobs:
