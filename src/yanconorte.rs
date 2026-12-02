@@ -1,7 +1,7 @@
 use base::config::keys;
 use hbb_common::{
     config::{self, Config, ENCRYPT_MAX_LEN},
-    password_security,
+    log, password_security,
 };
 
 const RENDEZVOUS_SERVER: &str = "191.252.204.26";
