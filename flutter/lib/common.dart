@@ -1640,7 +1640,12 @@ String bool2option(String option, bool b) {
       option == kOptionStopService ||
       option == kOptionDirectServer ||
       option == kOptionForceAlwaysRelay) {
-    res = b ? 'Y' : defaultOptionNo;
+    // Yanconorte: this option defaults to 'Y', so 'off' must be stored explicitly.
+    res = b
+        ? 'Y'
+        : (option == kOptionAllowRemoteConfigModification
+            ? 'N'
+            : defaultOptionNo);
   } else {
     res = b ? 'Y' : 'N';
   }

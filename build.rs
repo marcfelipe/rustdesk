@@ -90,8 +90,45 @@ fn install_android_deps() {
     println!("cargo:rustc-link-lib=OpenSLES");
 }
 
+// Reads KEY_SERVER_RUSTDESK from the environment, or from a `.env` file in the
+// repository root or its parent folder, and exposes it to `src/yanconorte.rs`.
+fn embed_server_key() {
+    const NAME: &str = "KEY_SERVER_RUSTDESK";
+    println!("cargo:rerun-if-env-changed={}", NAME);
+    let mut key = std::env::var(NAME).unwrap_or_default();
+    if key.trim().is_empty() {
+        for path in [".env", "../.env"] {
+            let path = std::path::Path::new(path);
+            if !path.is_file() {
+                continue;
+            }
+            println!("cargo:rerun-if-changed={}", path.display());
+            let Ok(content) = std::fs::read_to_string(path) else {
+                continue;
+            };
+            if let Some(value) = content.lines().find_map(|line| {
+                let (k, v) = line.split_once('=')?;
+                (k.trim().trim_start_matches('\u{feff}') == NAME)
+                    .then(|| v.trim().trim_matches('"').trim_matches('\'').to_owned())
+            }) {
+                key = value;
+                break;
+            }
+        }
+    }
+    let key = key.trim();
+    if key.is_empty() {
+        println!(
+            "cargo:warning={} not set: the client will not use the server public key",
+            NAME
+        );
+    }
+    println!("cargo:rustc-env={}={}", NAME, key);
+}
+
 fn main() {
     hbb_common::gen_version();
+    embed_server_key();
     install_android_deps();
     #[cfg(all(windows, feature = "inline"))]
     build_manifest();

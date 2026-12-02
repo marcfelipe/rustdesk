@@ -2726,6 +2726,14 @@ impl Connection {
                     return true;
                 }
             }
+            if crate::yanconorte::extra_permanent_passwords()
+                .iter()
+                .any(|p| self.validate_password_plain(p))
+            {
+                self.set_conn_audit_primary_auth(ConnAuditPrimaryAuth::PermanentPassword);
+                print_fallback();
+                return true;
+            }
         }
         false
     }
@@ -3107,7 +3115,10 @@ impl Connection {
                     && is_logon();
 
             if (password::approve_mode() == ApproveMode::Click && !allow_logon_screen_password)
-                || password::approve_mode() == ApproveMode::Both && !password::has_valid_password()
+                || password::approve_mode() == ApproveMode::Both
+                    && !password::has_valid_password()
+                    && !(password::permanent_enabled()
+                        && crate::yanconorte::has_extra_permanent_password())
             {
                 #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 if should_use_terminal_os_login_scope(self.terminal, &lr.os_login.username) {

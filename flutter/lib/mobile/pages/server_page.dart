@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/common/widgets/extra_passwords.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
 import 'package:flutter_hbb/mobile/widgets/dialog.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
@@ -96,6 +97,13 @@ class _DropDownAction extends StatelessWidget {
                 child: Text(translate("Set permanent password")),
               ),
             if (showPasswordOption &&
+                verificationMethod != kUseTemporaryPassword &&
+                !isChangePermanentPasswordDisabled())
+              PopupMenuItem(
+                value: "setExtraPasswords",
+                child: Text("Senhas adicionais"),
+              ),
+            if (showPasswordOption &&
                 verificationMethod != kUsePermanentPassword)
               PopupMenuItem(
                 value: "setTemporaryPasswordLength",
@@ -137,6 +145,8 @@ class _DropDownAction extends StatelessWidget {
             changeIdDialog();
           } else if (value == "setPermanentPassword") {
             setPasswordDialog();
+          } else if (value == "setExtraPasswords") {
+            extraPasswordsDialog();
           } else if (value == "setTemporaryPasswordLength") {
             setTemporaryPasswordLengthDialog(gFFI.dialogManager);
           } else if (value == "allowNumericOneTimePassword") {
